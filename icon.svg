@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+    <title id="title">Karaoke Deck</title>
+    <rect width="512" height="512" rx="96" fill="#101112"/>
+    <rect x="78" y="108" width="356" height="236" rx="28" fill="#e0b354"/>
+    <path fill="#101112" d="M148 168h52v64l58-64h65l-78 82 84 94h-68l-61-74v74h-52V168Zm197 0h42v176h-42V168Z"/>
+    <rect x="142" y="382" width="228" height="28" rx="14" fill="#77a8ff"/>
+</svg>

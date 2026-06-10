@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101112">
+    <title>Karaoke Deck</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app" class="app-shell" data-role="lobby">
+        <header class="topbar">
+            <a class="brand" href="./" aria-label="Karaoke Deck home">
+                <span class="brand-mark">KD</span>
+                <span>
+                    <strong>Karaoke Deck</strong>
+                    <small>Local stage control</small>
+                </span>
+            </a>
+            <nav class="role-tabs" aria-label="Choose app role">
+                <a href="?role=stage" data-role-link="stage">Stage</a>
+                <a href="?role=controller" data-role-link="controller">Controller</a>
+            </nav>
+        </header>
+
+        <main>
+            <section id="lobby-view" class="lobby-view">
+                <div class="lobby-copy">
+                    <p class="eyebrow">Private karaoke, one browser at a time</p>
+                    <h1>Karaoke Deck</h1>
+                    <p>
+                        Run the stage on the big screen, keep the controller on your laptop,
+                        and manage the night from a shared local queue.
+                    </p>
+                    <div class="lobby-actions">
+                        <a class="primary-action" href="?role=stage">Open Stage</a>
+                        <a class="secondary-action" href="?role=controller">Open Controller</a>
+                    </div>
+                </div>
+                <div class="lobby-panel" aria-label="Queue preview">
+                    <div class="mini-stage">
+                        <div class="mini-screen"></div>
+                        <div>
+                            <span>Now playing</span>
+                            <strong id="lobby-now">Nothing queued yet</strong>
+                        </div>
+                    </div>
+                    <ol id="lobby-queue" class="mini-queue"></ol>
+                </div>
+            </section>
+
+            <section id="stage-view" class="stage-view" aria-label="Stage screen">
+                <div id="stage-idle" class="stage-idle">
+                    <p class="eyebrow">Waiting for the next singer</p>
+                    <h1 id="stage-idle-title">Queue a song from the controller</h1>
+                    <p id="stage-idle-subtitle">Open the controller on another tab or device on this same browser profile.</p>
+                </div>
+                <div id="player" class="video-frame" aria-label="YouTube karaoke player"></div>
+                <div id="stage-player-error" class="stage-player-error" hidden>
+                    <p class="eyebrow">Playback blocked</p>
+                    <h2 id="stage-player-error-title">This video cannot play here</h2>
+                    <p id="stage-player-error-message">The video owner disabled playback on other websites.</p>
+                    <a id="stage-player-error-link" class="primary-action" href="https://www.youtube.com" target="_blank" rel="noopener">Open on YouTube</a>
+                </div>
+                <div id="stage-overlay" class="stage-overlay">
+                    <div>
+                        <span>Now</span>
+                        <strong id="stage-now">Nothing queued</strong>
+                    </div>
+                    <div>
+                        <span>Next</span>
+                        <strong id="stage-next">Add singers to the queue</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section id="controller-view" class="controller-view" aria-label="Controller">
+                <section class="now-panel">
+                    <div>
+                        <span>Now on stage</span>
+                        <strong id="controller-now">Nothing queued</strong>
+                        <small id="controller-next">Next: Add another singer</small>
+                    </div>
+                    <div class="stage-presence" id="stage-presence" aria-live="polite">
+                        <span class="presence-dot" aria-hidden="true"></span>
+                        <span id="stage-presence-text">Stage not connected</span>
+                    </div>
+                    <div class="transport" aria-label="Playback controls">
+                        <button type="button" data-command="previous" title="Previous song">Prev <kbd>←</kbd></button>
+                        <button type="button" data-command="play" class="primary-button" title="Play">Play <kbd>Space</kbd></button>
+                        <button type="button" data-command="pause" title="Pause">Pause <kbd>P</kbd></button>
+                        <button type="button" data-command="restart" title="Restart current song">Restart <kbd>R</kbd></button>
+                        <button type="button" data-command="next" title="Next song">Next <kbd>→</kbd></button>
+                    </div>
+                </section>
+
+                <section class="control-grid">
+                    <form id="song-form" class="song-form">
+                        <h2 id="song-form-title">Add singer</h2>
+                        <label>
+                            Singer
+                            <input id="singer-input" name="singer" autocomplete="off" placeholder="Name">
+                        </label>
+                        <label>
+                            Song
+                            <input id="title-input" name="title" autocomplete="off" placeholder="Optional title">
+                        </label>
+                        <label>
+                            YouTube URL or ID
+                            <input id="video-input" name="video" autocomplete="off" placeholder="https://youtube.com/watch?v=...">
+                        </label>
+                        <p id="form-error" class="form-error" role="alert"></p>
+                        <div class="form-actions">
+                            <button type="submit" id="song-submit" class="primary-button">Add to Queue</button>
+                            <button type="button" id="cancel-edit" class="secondary-button" hidden>Cancel Edit</button>
+                        </div>
+                    </form>
+
+                    <section class="quick-panel">
+                        <h2>Stage tools</h2>
+                        <label class="volume-row">
+                            Volume
+                            <input id="volume-input" type="range" min="0" max="100" value="80">
+                            <output id="volume-output">80</output>
+                        </label>
+                        <div class="sfx-grid" aria-label="Sound effects">
+                            <button type="button" data-sfx="applause">Applause <kbd>1</kbd></button>
+                            <button type="button" data-sfx="whoops">Whoops <kbd>2</kbd></button>
+                            <button type="button" data-sfx="storm">Storm <kbd>3</kbd></button>
+                        </div>
+                        <button type="button" id="toggle-stage-overlay">Hide Stage Overlay</button>
+                        <button type="button" id="clear-finished" class="secondary-button">Clear Finished</button>
+                    </section>
+                </section>
+
+                <section class="bulk-panel">
+                    <div>
+                        <h2>Bulk add</h2>
+                        <p>Paste one singer per line using singer, optional title, and YouTube URL or ID.</p>
+                    </div>
+                    <textarea id="bulk-input" rows="5" placeholder="Sam | Don't Stop Believin' | https://youtu.be/...
+Alex | Total Eclipse | dQw4w9WgXcQ"></textarea>
+                    <div class="form-actions">
+                        <button type="button" id="bulk-add" class="secondary-button">Add Lines</button>
+                        <button type="button" id="bulk-clear">Clear</button>
+                    </div>
+                    <p id="bulk-error" class="form-error" role="alert"></p>
+                </section>
+
+                <section class="ops-panel">
+                    <div>
+                        <h2>Show setup</h2>
+                        <p id="ops-status" aria-live="polite">Ready for the next singer.</p>
+                    </div>
+                    <div class="ops-actions">
+                        <button type="button" id="copy-stage-link">Copy Stage Link</button>
+                        <button type="button" id="copy-controller-link">Copy Controller Link</button>
+                        <button type="button" id="copy-queue">Copy Queue</button>
+                        <button type="button" id="export-queue">Export Queue</button>
+                        <button type="button" id="undo-change" disabled>Undo Last Change</button>
+                        <label class="file-button">
+                            Import Queue
+                            <input id="import-queue" type="file" accept="application/json,.json">
+                        </label>
+                    </div>
+                </section>
+
+                <section class="queue-panel">
+                    <div class="section-heading">
+                        <div>
+                            <span>Lineup</span>
+                            <h2>Queue <small id="queue-count">0 songs</small></h2>
+                        </div>
+                        <div class="queue-tools">
+                            <label class="search-box">
+                                Search queue
+                                <input id="queue-search" type="search" autocomplete="off" placeholder="Singer or song">
+                            </label>
+                            <button type="button" id="reset-queue" class="danger-button">Reset Queue</button>
+                        </div>
+                    </div>
+                    <ol id="queue-list" class="queue-list"></ol>
+                    <p id="empty-queue" class="empty-queue">No singers yet. Add the first song to get rolling.</p>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
