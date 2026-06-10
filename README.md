@@ -3,6 +3,12 @@
 Karaoke Deck is an archived proof of concept for a dependency-free, browser-only
 karaoke night controller.
 
+**The product died on YouTube embed restrictions, but the browser-window
+transport is still useful:** the app syncs a stage tab and controller tab with
+`localStorage`, `BroadcastChannel`, and `storage` events — no backend, websocket
+server, build step, or runtime dependency required. See
+`docs/architecture.md` for the transport breakdown.
+
 The prototype works as a local static web app: open one browser tab as the
 stage, another as the controller, and manage a shared karaoke queue through
 `localStorage` and `BroadcastChannel`.
@@ -28,6 +34,8 @@ YouTube videos, this makes the core product unreliable for live use.
 ## What Worked
 
 - Static app architecture with no runtime build step
+- Backend-free browser-window transport over `localStorage`, `BroadcastChannel`,
+  and `storage` events
 - Separate stage and controller views
 - Queue persistence through `localStorage`
 - Cross-tab sync with `BroadcastChannel`
@@ -108,6 +116,7 @@ These dependencies are not required to run the app.
 - `manifest.webmanifest` — installable app metadata
 - `icon.svg` — app icon
 - `sfx/` — local sound effects
+- `docs/architecture.md` — browser-window transport architecture and tradeoffs
 - `tests/` — Playwright proof-of-concept coverage
 
 ## Final Verdict
